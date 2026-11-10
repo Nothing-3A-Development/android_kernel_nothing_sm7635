@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
 #ifndef __TOUCHPANEL_EVENT_NOTIFY_H
 #define __TOUCHPANEL_EVENT_NOTIFY_H
 #include <linux/notifier.h>

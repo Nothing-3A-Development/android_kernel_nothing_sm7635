@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
 #ifndef _QCOM_DMA_RESERVE_POOL_H
 #define _QCOM_DMA_RESERVE_POOL_H
 

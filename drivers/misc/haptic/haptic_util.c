@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 #include "haptic_util.h"
 
 static int32_t sampling_x = 0;

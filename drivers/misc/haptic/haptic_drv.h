@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
 #ifndef __ICS_HAPTIC_DRV_H__
 #define __ICS_HAPTIC_DRV_H__
 
@@ -10,7 +11,6 @@
 #include <linux/types.h>
 #include <linux/leds.h>
 
-#define DEBUG
 #define AAC_RICHTAP_SUPPORT
 
 #define ics_err(format, ...) \

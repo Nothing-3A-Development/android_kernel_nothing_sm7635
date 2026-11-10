@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
 #ifndef __ICS_RT6010_H__
 #define __ICS_RT6010_H__
 

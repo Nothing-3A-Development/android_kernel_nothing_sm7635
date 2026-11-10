@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 config LEDS_AW20036
 	tristate "LED Support for AW20036"
 	depends on LEDS_CLASS && I2C

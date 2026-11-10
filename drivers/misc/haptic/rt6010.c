@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /*
  * drivers/haptic/rt6010.c
  *
@@ -1971,4 +1972,3 @@ struct ics_haptic_func rt6010_func_list =
 	.acquire_bemf_data = rt6010_acquire_bemf_data,
 	.get_gpp = rt6010_get_gpp,
 };
-MODULE_LICENSE("GPL");

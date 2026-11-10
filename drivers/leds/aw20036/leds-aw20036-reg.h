@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 #ifndef __LEDS_AW20036_REG_H__
 #define __LEDS_AW20036_REG_H__
 

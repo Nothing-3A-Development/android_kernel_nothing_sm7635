@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 #include <linux/soc/qcom/touchpanel_event_notify.h>
 #include <linux/notifier.h>
 #include <linux/module.h>

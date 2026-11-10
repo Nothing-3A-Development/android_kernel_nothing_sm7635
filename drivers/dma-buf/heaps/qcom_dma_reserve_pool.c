@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 #define RESERVE_POOL_TAG "reserve_pool"
 #define pr_fmt(fmt) RESERVE_POOL_TAG ": " fmt
 

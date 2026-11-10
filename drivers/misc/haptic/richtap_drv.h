@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
 #ifndef __AAC_RICHTAP_DRV_H__
 #define __AAC_RICHTAP_DRV_H__
 

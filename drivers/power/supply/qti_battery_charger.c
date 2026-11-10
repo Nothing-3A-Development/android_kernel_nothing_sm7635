@@ -428,7 +428,6 @@ struct battery_chg_dev {
 	bool				nt_usb_temp_abnormal;
 	bool				nt_charge_pump_abnormal;
 	bool				nt_charge_full_temp_abnormal;
-	u32				is_aging_test;
 #endif
 	int				fake_soc;
 	bool				block_tx;
@@ -1361,79 +1360,6 @@ static void battery_chg_check_status_work(struct work_struct *work)
 	kernel_power_off();
 }
 #ifdef NT_EDIT
-int force_set_usb_icl(struct battery_chg_dev *bcdev, int val)
-{
-	struct battman_set_debug_param_req_msg req_msg = { { 0 } };
-	int rc = 0;
-
-	req_msg.hdr.owner = MSG_OWNER_BC;
-	req_msg.hdr.type = MSG_TYPE_REQ_RESP;
-	req_msg.hdr.opcode = BC_SET_DEBUG_PARAM_REQ;
-	req_msg.debug_param_property_id = BC_DEBUG_PARAM_AGING_TEST;
-	if (val < 0)
-		req_msg.data = UINT_MAX;
-	else
-		req_msg.data = (u32)val/1000;
-
-	rc = battery_chg_write(bcdev, &req_msg, sizeof(req_msg));
-	if (rc < 0)
-		pr_err("Failed to set icl, rc=%d\n", rc);
-	else
-		pr_err("aging_test: set icl %d mA\n", req_msg.data);
-
-	return rc;
-}
-
-static int is_aging_test_show(struct seq_file *m, void *v)
-{
-	struct battery_chg_dev *bcdev = m->private;
-
-	seq_printf(m, "is_aging_test:%d\n", bcdev->is_aging_test);
-
-	return 0;
-}
-
-static int is_aging_test_open(struct inode *inode, struct file *file)
-{
-	return single_open(file, is_aging_test_show, pde_data(inode));
-}
-
-static ssize_t is_aging_test_write(struct file *file, const char __user *buff,
-               size_t count, loff_t *ppos)
-{
-	struct battery_chg_dev *bcdev = pde_data(file_inode(file));
-	u8 *buf_tmp = NULL;
-	int buflen = count;
-
-	if (buflen < 0) {
-		pr_err("proc count fail:%d\n", buflen);
-		return -EINVAL;
-	} else {
-		buf_tmp = (u8 *)kzalloc((buflen + 1) * sizeof(u8), GFP_KERNEL);
-		if (buf_tmp == NULL) {
-			pr_err("proc write buf zalloc fail\n");
-			return -ENOMEM;
-		}
-	}
-
-	if (copy_from_user(buf_tmp, buff, buflen)) {
-		pr_err("proc is_aging_test states fail\n");
-		goto exit;
-	}
-
-	if (kstrtou32(buf_tmp, 0, &bcdev->is_aging_test))
-		goto exit;
-	pr_info("write is_aging_test %d success\n", bcdev->is_aging_test);
-
-	if (!bcdev->is_aging_test)
-		force_set_usb_icl(bcdev, -1);
-
-exit:
-	kfree(buf_tmp);
-	buf_tmp = NULL;
-	return buflen;
-}
-
 static ssize_t nt_data_write(struct file *file, const char __user *buff,
                size_t count, loff_t *ppos)
 {
@@ -1860,302 +1786,6 @@ static int nt_abnormal_status_open(struct inode *inode, struct file *file)
 {
 	return single_open(file, nt_abnormal_status_show, pde_data(inode));
 }
-static int nt_fake_ibat_show(struct seq_file *m, void *v)
-{
-	struct battery_chg_dev *bcdev = m->private;
-	struct psy_state *pst = &bcdev->psy_list[PSY_TYPE_BATTERY];
-	int rc;
-	if((pst == NULL) || (bcdev == NULL))
-	{
-        return -EINVAL;
-	}
-	rc = read_property_id(bcdev, pst, BATT_FAKE_IBAT);
-	if (rc < 0)
-		return rc;
-	seq_printf(m, "%d\n", pst->prop[BATT_FAKE_IBAT]);
-	return 0;
-}
-
-static int nt_fake_ibat_open(struct inode *inode, struct file *file)
-{
-	return single_open(file, nt_fake_ibat_show, pde_data(inode));
-}
-
-static ssize_t nt_fake_ibat_write(struct file *file, const char __user *buff,
-               size_t count, loff_t *ppos)
-{
-	struct battery_chg_dev *bcdev = pde_data(file_inode(file));
-	u8 *buf_tmp = NULL;
-	int buflen = count;
-	u32 val;
-	if(bcdev == NULL)
-	{
-        return -EINVAL;
-	}
-	if (buflen < 0) {
-		pr_err("proc count fail:%d\n", buflen);
-		return -EINVAL;
-	} else {
-		buf_tmp = (u8 *)kzalloc((buflen + 1) * sizeof(u8), GFP_KERNEL);
-		if (buf_tmp == NULL) {
-			pr_err("proc write buf zalloc fail\n");
-			return -ENOMEM;
-		}
-	}
-
-	if (copy_from_user(buf_tmp, buff, buflen)) {
-		pr_err("proc nt_otg_enable fail\n");
-		goto exit;
-	}
-
-	if (kstrtoint(buf_tmp, 0, &val))
-		goto exit;
-	write_property_id(bcdev, &bcdev->psy_list[PSY_TYPE_BATTERY],
-				BATT_FAKE_IBAT, val);
-exit:
-	kfree(buf_tmp);
-	buf_tmp = NULL;
-	return buflen;
-}
-
-
-//fake vbat
-static int nt_fake_vbat_show(struct seq_file *m, void *v)
-{
-	struct battery_chg_dev *bcdev = m->private;
-	struct psy_state *pst = &bcdev->psy_list[PSY_TYPE_BATTERY];
-	int rc;
-	if((pst == NULL) || (bcdev == NULL))
-	{
-        return -EINVAL;
-	}
-	rc = read_property_id(bcdev, pst, BATT_FAKE_VBAT);
-	if (rc < 0)
-		return rc;
-	seq_printf(m, "%d\n", pst->prop[BATT_FAKE_VBAT]);
-	return 0;
-}
-
-static int nt_fake_vbat_open(struct inode *inode, struct file *file)
-{
-	return single_open(file, nt_fake_vbat_show, pde_data(inode));
-}
-
-static ssize_t nt_fake_vbat_write(struct file *file, const char __user *buff,
-               size_t count, loff_t *ppos)
-{
-	struct battery_chg_dev *bcdev = pde_data(file_inode(file));
-	u8 *buf_tmp = NULL;
-	int buflen = count;
-	u32 val;
-	if(bcdev == NULL)
-	{
-        return -EINVAL;
-	}
-	if (buflen < 0) {
-		pr_err("proc count fail:%d\n", buflen);
-		return -EINVAL;
-	} else {
-		buf_tmp = (u8 *)kzalloc((buflen + 1) * sizeof(u8), GFP_KERNEL);
-		if (buf_tmp == NULL) {
-			pr_err("proc write buf zalloc fail\n");
-			return -ENOMEM;
-		}
-	}
-
-	if (copy_from_user(buf_tmp, buff, buflen)) {
-		pr_err("proc nt_otg_enable fail\n");
-		goto exit;
-	}
-
-	if (kstrtou32(buf_tmp, 0, &val))
-		goto exit;
-	write_property_id(bcdev, &bcdev->psy_list[PSY_TYPE_BATTERY],
-				BATT_FAKE_VBAT, val);
-exit:
-	kfree(buf_tmp);
-	buf_tmp = NULL;
-	return buflen;
-}
-
-
-//fake tbat
-static int nt_fake_tbat_show(struct seq_file *m, void *v)
-{
-	struct battery_chg_dev *bcdev = m->private;
-	struct psy_state *pst = &bcdev->psy_list[PSY_TYPE_BATTERY];
-	int rc;
-	if((pst == NULL) || (bcdev == NULL))
-	{
-        return -EINVAL;
-	}
-	rc = read_property_id(bcdev, pst, BATT_FAKE_TBAT);
-	if (rc < 0)
-		return rc;
-	seq_printf(m, "%d\n", pst->prop[BATT_FAKE_TBAT]);
-	return 0;
-}
-
-static int nt_fake_tbat_open(struct inode *inode, struct file *file)
-{
-	return single_open(file, nt_fake_tbat_show, pde_data(inode));
-}
-
-static ssize_t nt_fake_tbat_write(struct file *file, const char __user *buff,
-               size_t count, loff_t *ppos)
-{
-	struct battery_chg_dev *bcdev = pde_data(file_inode(file));
-	u8 *buf_tmp = NULL;
-	int buflen = count;
-	u32 val;
-	if(bcdev == NULL)
-	{
-        return -EINVAL;
-	}
-	if (buflen < 0) {
-		pr_err("proc count fail:%d\n", buflen);
-		return -EINVAL;
-	} else {
-		buf_tmp = (u8 *)kzalloc((buflen + 1) * sizeof(u8), GFP_KERNEL);
-		if (buf_tmp == NULL) {
-			pr_err("proc write buf zalloc fail\n");
-			return -ENOMEM;
-		}
-	}
-
-	if (copy_from_user(buf_tmp, buff, buflen)) {
-		pr_err("proc nt_otg_enable fail\n");
-		goto exit;
-	}
-
-	if (kstrtoint(buf_tmp, 0, &val))
-		goto exit;
-	write_property_id(bcdev, &bcdev->psy_list[PSY_TYPE_BATTERY],
-				BATT_FAKE_TBAT, val);
-exit:
-	kfree(buf_tmp);
-	buf_tmp = NULL;
-	return buflen;
-}
-
-//fake tusb
-static int nt_fake_tusb_show(struct seq_file *m, void *v)
-{
-	struct battery_chg_dev *bcdev = m->private;
-	struct psy_state *pst = &bcdev->psy_list[PSY_TYPE_BATTERY];
-	int rc;
-	if((pst == NULL) || (bcdev == NULL))
-	{
-        return -EINVAL;
-	}
-	rc = read_property_id(bcdev, pst, BATT_FAKE_TUSB);
-	if (rc < 0)
-		return rc;
-	seq_printf(m, "%d\n", pst->prop[BATT_FAKE_TUSB]);
-	return 0;
-}
-
-static int nt_fake_tusb_open(struct inode *inode, struct file *file)
-{
-	return single_open(file, nt_fake_tusb_show, pde_data(inode));
-}
-
-static ssize_t nt_fake_tusb_write(struct file *file, const char __user *buff,
-               size_t count, loff_t *ppos)
-{
-	struct battery_chg_dev *bcdev = pde_data(file_inode(file));
-	u8 *buf_tmp = NULL;
-	int buflen = count;
-	u32 val;
-	if(bcdev == NULL)
-	{
-        return -EINVAL;
-	}
-	if (buflen < 0) {
-		pr_err("proc count fail:%d\n", buflen);
-		return -EINVAL;
-	} else {
-		buf_tmp = (u8 *)kzalloc((buflen + 1) * sizeof(u8), GFP_KERNEL);
-		if (buf_tmp == NULL) {
-			pr_err("proc write buf zalloc fail\n");
-			return -ENOMEM;
-		}
-	}
-
-	if (copy_from_user(buf_tmp, buff, buflen)) {
-		pr_err("proc nt_otg_enable fail\n");
-		goto exit;
-	}
-
-	if (kstrtoint(buf_tmp, 0, &val))
-		goto exit;
-	write_property_id(bcdev, &bcdev->psy_list[PSY_TYPE_BATTERY],
-				BATT_FAKE_TUSB, val);
-exit:
-	kfree(buf_tmp);
-	buf_tmp = NULL;
-	return buflen;
-}
-
-//fake soc
-static int nt_fake_soc_show(struct seq_file *m, void *v)
-{
-	struct battery_chg_dev *bcdev = m->private;
-	struct psy_state *pst = &bcdev->psy_list[PSY_TYPE_BATTERY];
-	int rc;
-	if((pst == NULL) || (bcdev == NULL))
-	{
-        return -EINVAL;
-	}
-	rc = read_property_id(bcdev, pst, BATT_FAKE_SOC);
-	if (rc < 0)
-		return rc;
-	seq_printf(m, "%d\n", pst->prop[BATT_FAKE_SOC]);
-	return 0;
-}
-
-static int nt_fake_soc_open(struct inode *inode, struct file *file)
-{
-	return single_open(file, nt_fake_soc_show, pde_data(inode));
-}
-
-static ssize_t nt_fake_soc_write(struct file *file, const char __user *buff,
-               size_t count, loff_t *ppos)
-{
-	struct battery_chg_dev *bcdev = pde_data(file_inode(file));
-	u8 *buf_tmp = NULL;
-	int buflen = count;
-	u32 val;
-	if(bcdev == NULL)
-	{
-        return -EINVAL;
-	}
-	if (buflen < 0) {
-		pr_err("proc count fail:%d\n", buflen);
-		return -EINVAL;
-	} else {
-		buf_tmp = (u8 *)kzalloc((buflen + 1) * sizeof(u8), GFP_KERNEL);
-		if (buf_tmp == NULL) {
-			pr_err("proc write buf zalloc fail\n");
-			return -ENOMEM;
-		}
-	}
-
-	if (copy_from_user(buf_tmp, buff, buflen)) {
-		pr_err("proc nt_otg_enable fail\n");
-		goto exit;
-	}
-
-	if (kstrtou32(buf_tmp, 0, &val))
-		goto exit;
-	write_property_id(bcdev, &bcdev->psy_list[PSY_TYPE_BATTERY],
-				BATT_FAKE_SOC, val);
-exit:
-	kfree(buf_tmp);
-	buf_tmp = NULL;
-	return buflen;
-}
-
 static int voltage_adc_show(struct seq_file *m, void *v)
 {
 	struct battery_chg_dev *bcdev = m->private;
@@ -2525,64 +2155,6 @@ static int nt_battid_open(struct inode *inode, struct file *file)
 	return single_open(file, nt_battid_show, pde_data(inode));
 }
 
-static int nt_fake_cyclecount_show(struct seq_file *m, void *v)
-{
-	struct battery_chg_dev *bcdev = m->private;
-	struct psy_state *pst = &bcdev->psy_list[PSY_TYPE_BATTERY];
-	int rc;
-	if((pst == NULL) || (bcdev == NULL))
-	{
-        return -EINVAL;
-	}
-	rc = read_property_id(bcdev, pst, BATT_FAKE_CYCLECOUNT);
-	if (rc < 0)
-		return rc;
-	seq_printf(m, "%d\n", pst->prop[BATT_FAKE_CYCLECOUNT]);
-	return 0;
-}
-
-static int nt_fake_cyclecount_open(struct inode *inode, struct file *file)
-{
-	return single_open(file, nt_fake_cyclecount_show, pde_data(inode));
-}
-
-static ssize_t nt_fake_cyclecount_write(struct file *file, const char __user *buff,
-               size_t count, loff_t *ppos)
-{
-	struct battery_chg_dev *bcdev = pde_data(file_inode(file));
-	u8 *buf_tmp = NULL;
-	int buflen = count;
-	u32 val;
-	if(bcdev == NULL)
-	{
-        return -EINVAL;
-	}
-	if (buflen < 0) {
-		pr_err("proc count fail:%d\n", buflen);
-		return -EINVAL;
-	} else {
-		buf_tmp = (u8 *)kzalloc((buflen + 1) * sizeof(u8), GFP_KERNEL);
-		if (buf_tmp == NULL) {
-			pr_err("proc write buf zalloc fail\n");
-			return -ENOMEM;
-		}
-	}
-
-	if (copy_from_user(buf_tmp, buff, buflen)) {
-		pr_err("proc nt_otg_enable fail\n");
-		goto exit;
-	}
-
-	if (kstrtou32(buf_tmp, 0, &val))
-		goto exit;
-	write_property_id(bcdev, &bcdev->psy_list[PSY_TYPE_BATTERY],
-				BATT_FAKE_CYCLECOUNT, val);
-exit:
-	kfree(buf_tmp);
-	buf_tmp = NULL;
-	return buflen;
-}
-
 const struct nt_proc entries[] = {
 	{"battery_health",{.proc_open = battery_health_open,
                       .proc_read = seq_read,
@@ -2642,12 +2214,6 @@ const struct nt_proc entries[] = {
 	                  .proc_lseek = seq_lseek,
 	                  .proc_release = single_release,}
 	},
-	{"is_aging_test",{.proc_open = is_aging_test_open,
-	                  .proc_read = seq_read,
-	                  .proc_lseek = seq_lseek,
-	                  .proc_release = single_release,
-					  .proc_write = is_aging_test_write,}
-	},
 	{"nt_data",{.proc_open = nt_data_open,
 	                  .proc_read = seq_read,
 	                  .proc_lseek = seq_lseek,
@@ -2658,35 +2224,6 @@ const struct nt_proc entries[] = {
 	                  .proc_read = seq_read,
 	                  .proc_lseek = seq_lseek,
 	                  .proc_release = single_release,}
-	},
-	{"nt_fake_ibat",{.proc_open = nt_fake_ibat_open,
-	                  .proc_lseek = seq_lseek,
-	                  .proc_release = single_release,
-	                  .proc_write = nt_fake_ibat_write,}
-	},
-	{"nt_fake_vbat",{.proc_open = nt_fake_vbat_open,
-	                  .proc_read = seq_read,
-	                  .proc_lseek = seq_lseek,
-	                  .proc_release = single_release,
-	                  .proc_write = nt_fake_vbat_write,}
-	},
-	{"nt_fake_tbat",{.proc_open = nt_fake_tbat_open,
-	                  .proc_read = seq_read,
-	                  .proc_lseek = seq_lseek,
-	                  .proc_release = single_release,
-	                  .proc_write = nt_fake_tbat_write,}
-	},
-	{"nt_fake_tusb",{.proc_open = nt_fake_tusb_open,
-	                  .proc_read = seq_read,
-	                  .proc_lseek = seq_lseek,
-	                  .proc_release = single_release,
-	                  .proc_write = nt_fake_tusb_write,}
-	},
-	{"nt_fake_soc",{.proc_open = nt_fake_soc_open,
-	                  .proc_read = seq_read,
-	                  .proc_lseek = seq_lseek,
-	                  .proc_release = single_release,
-	                  .proc_write = nt_fake_soc_write,}
 	},
 	{"voltage_adc",{.proc_open = voltage_adc_open,
 	                  .proc_read = seq_read,
@@ -2759,12 +2296,6 @@ const struct nt_proc entries[] = {
 	                  .proc_read = seq_read,
 	                  .proc_lseek = seq_lseek,
 	                  .proc_release = single_release,}
-	},
-	{"nt_fake_cycle",{.proc_open = nt_fake_cyclecount_open,
-	                  .proc_read = seq_read,
-	                  .proc_lseek = seq_lseek,
-	                  .proc_release = single_release,
-	                  .proc_write = nt_fake_cyclecount_write,}
 	}
 };
 #endif
@@ -3055,11 +2586,6 @@ static int usb_psy_set_prop(struct power_supply *psy,
 
 	switch (prop) {
 	case POWER_SUPPLY_PROP_INPUT_CURRENT_LIMIT:
-#ifdef NT_EDIT
-		if(bcdev->is_aging_test)
-			rc = force_set_usb_icl(bcdev, pval->intval);
-		else
-#endif
 		rc = usb_psy_set_icl(bcdev, pst, prop_id, pval->intval);
 		break;
 	default:
@@ -4930,7 +4456,9 @@ static int battery_chg_probe(struct platform_device *pdev)
 		return -ENOMEM;
 	}
 	for (i = 0; i < ARRAY_SIZE(entries); i++) {
-		if (!proc_create_data(entries[i].name, 0666, nt_chg_proc_dir, &(entries[i].fops), bcdev)){
+		if (!proc_create_data(entries[i].name,
+				      entries[i].fops.proc_write ? 0660 : 0444,
+				      nt_chg_proc_dir, &(entries[i].fops), bcdev)) {
 			pr_info("%s: create /proc/charger/%s failed\\n",__func__, entries[i].name);
 		}
 	}
