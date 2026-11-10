@@ -587,6 +587,12 @@ config LONTIUM_LT7911UXC
 	  to a drain-loop work queue that reads video/audio metadata
 	  over the camera CCI bus and notifies userspace via uevents.
 
+config ST21NFC
+	tristate "ST Microelectronics ST21NFC/ST54 NFC Controller Driver"
+	depends on I2C
+	help
+	ST Microelectronics ST21NFC Near Field Communication controller support.
+
 source "drivers/misc/rtimd-i2c/Kconfig"
 source "drivers/misc/c2port/Kconfig"
 source "drivers/misc/eeprom/Kconfig"
