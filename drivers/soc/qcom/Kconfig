@@ -1362,4 +1362,10 @@ config QCOM_KERNEL_BASED_RESTORE
 	  Requires hibernation support in the kernel.
 	  If not sure, say N.
 
+config NT_TOUCH_NOTIFIER
+	tristate "TP fod event notifier"
+	help
+	  Enabling this option adds nt TP fod event notifier driver.
+	  This driver is responsible for notifying clients, such as fingerprint.
+
 endmenu
