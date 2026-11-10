@@ -191,3 +191,4 @@ obj-$(CONFIG_MOST)		+= most/
 obj-$(CONFIG_PECI)		+= peci/
 obj-$(CONFIG_HTE)		+= hte/
 obj-$(CONFIG_EMKIT_INFO)        += emkit/
+obj-y				+= nothing_thermal/

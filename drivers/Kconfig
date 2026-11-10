@@ -243,4 +243,6 @@ source "drivers/hte/Kconfig"
 
 source "drivers/emkit/Kconfig"
 
+source "drivers/nothing_thermal/Kconfig"
+
 endmenu
