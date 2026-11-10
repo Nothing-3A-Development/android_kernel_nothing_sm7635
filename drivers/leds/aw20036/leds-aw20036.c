@@ -1096,6 +1096,8 @@ static ssize_t aw20036_frame_brightness_store(struct device *dev,
 		frame_brightness[frame_num] = val;
 		p = strchr(buf, ch);
 		while(p){
+			if (frame_num >= ALL_CHANNEL - 1)
+				break;
 			p = p+1;
 			if(sscanf(p, "%d", &val) ==1){
 				frame_num++;
@@ -1129,7 +1131,7 @@ static ssize_t aw20036_frame_brightness_store(struct device *dev,
 		}
 	}else if(frame_num == 11) {
 		int led2[11] = {8, 9, 21, 33, 32, 34, 10, 22, 11, 23, 35};
-		for(i=0; i<5; i++){
+		for (i = 0; i < ARRAY_SIZE(led2); i++) {
 			num = led2[i];
 			brightness[num] = frame_brightness[i];
 		}
