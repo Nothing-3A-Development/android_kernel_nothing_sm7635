@@ -266,6 +266,10 @@ config ARCH_FPSPRING
 	help
 	  This enables support for T2Mobile Technologies, Inc.
 
+config NOTHING_IS_ASTEROIDS
+	bool "Determine if Asteroids project"
+	default n
+
 config ARCH_NIOBE
         bool "Enable support for Qualcomm Technologies, Inc. Niobe"
         depends on ARCH_QCOM
