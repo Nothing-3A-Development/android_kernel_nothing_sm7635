@@ -593,6 +593,12 @@ config ST21NFC
 	help
 	ST Microelectronics ST21NFC Near Field Communication controller support.
 
+config NFC_SE_STM
+	tristate "GPIO driver for ST54_SE"
+	help
+	  This enables the gpio driver for STM NFC-SE chip based devices.
+	  This is for SPI connected version.
+
 source "drivers/misc/rtimd-i2c/Kconfig"
 source "drivers/misc/c2port/Kconfig"
 source "drivers/misc/eeprom/Kconfig"
