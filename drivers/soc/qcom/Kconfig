@@ -694,6 +694,13 @@ config QCOM_STATS
 	  various SoC level low power modes statistics and export to debugfs
 	  interface.
 
+config NOTHING_POWERINFO_RPMH
+	bool "RPMH move to sysfs"
+	depends on QCOM_STATS
+	default n
+	help
+		This option move d/qcom_sleep_stats to sys/module/soc_sleep_sleep
+
 config QTI_RPM_STATS_LOG
 	tristate "Qualcomm Technologies, Inc. (QTI) RPM Stats Driver"
 	help
