@@ -4456,11 +4456,22 @@ static int battery_chg_probe(struct platform_device *pdev)
 		return -ENOMEM;
 	}
 	for (i = 0; i < ARRAY_SIZE(entries); i++) {
-		if (!proc_create_data(entries[i].name,
-				      entries[i].fops.proc_write ? 0660 : 0444,
-				      nt_chg_proc_dir, &(entries[i].fops), bcdev)) {
+		struct proc_dir_entry *pde;
+
+		pde = proc_create_data(entries[i].name,
+				       entries[i].fops.proc_write ? 0660 : 0444,
+				       nt_chg_proc_dir, &(entries[i].fops), bcdev);
+		if (!pde) {
 			pr_info("%s: create /proc/charger/%s failed\\n",__func__, entries[i].name);
+			continue;
 		}
+		/*
+		 * The writable nodes are driven by the health HAL and the charge
+		 * service, which run as system. Hand them over here, they show up
+		 * when the ADSP comes up, often after init could chown them.
+		 */
+		if (entries[i].fops.proc_write)
+			proc_set_user(pde, KUIDT_INIT(1000), KGIDT_INIT(1000));
 	}
 #endif
 	bcdev->wls_fw_update_time_ms = WLS_FW_UPDATE_TIME_MS;
