@@ -251,8 +251,6 @@ static int virtual_temp_probe(struct platform_device *pdev)
 
 	platform_set_drvdata(pdev, hst);
 
-    register_trace_android_vh_thermal_pm_notify_suspend(tz_is_irq, NULL);
-
 	return 0;
 err_free_trip:
 	kfree(hst->trips);
@@ -425,6 +423,11 @@ static int __init init_virtual_temp(void)
 
 	spin_lock_init(&sync_temp_lock);
 
+	/* One hook covers every virtual zone, probe runs once per zone */
+	ret = register_trace_android_vh_thermal_pm_notify_suspend(tz_is_irq, NULL);
+	if (ret)
+		pr_err("virtual_temp: failed to register suspend hook: %d\n", ret);
+
 	return platform_driver_register(&virtual_temp_platdrv);
 }
 
@@ -432,6 +435,7 @@ static void __exit cleanup_virtual_temp(void)
 {
     printk("Cleanup virtual_temp\n");
 	platform_driver_unregister(&virtual_temp_platdrv);
+	unregister_trace_android_vh_thermal_pm_notify_suspend(tz_is_irq, NULL);
     device_remove_file(dev, &dev_attr_data);
     device_destroy(virtual_temp_class, MKDEV(100, 0));
     class_destroy(virtual_temp_class);
