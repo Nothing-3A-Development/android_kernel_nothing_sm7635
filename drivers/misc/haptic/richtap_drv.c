@@ -171,7 +171,7 @@ static long richtap_file_unlocked_ioctl(struct file *filp, unsigned int cmd, uns
 	int ret = 0, val;
 	struct ics_haptic_data *haptic_data = dev_get_drvdata(((struct miscdevice *)filp->private_data)->this_device);
 	struct aac_richtap_data *richtap_data = (struct aac_richtap_data *)haptic_data->richtap_data;
-	ics_info("%s: richtap ioctl cmd=0x%x, arg=0x%lx\n", __func__, cmd, arg);
+	ics_dbg("%s: richtap ioctl cmd=0x%x, arg=0x%lx\n", __func__, cmd, arg);
 
 	switch(cmd)
 	{
@@ -234,7 +234,7 @@ static long richtap_file_unlocked_ioctl(struct file *filp, unsigned int cmd, uns
 			ics_info("%s, TODO: RICHTAP_DEBUG_INFO cmd\n", __func__);
 			break;
 		default:
-			ics_err("%s, richtap ioctl unknown cmd\n", __func__);
+			ics_dbg("%s, richtap ioctl unknown cmd\n", __func__);
 			break;
 	}
 

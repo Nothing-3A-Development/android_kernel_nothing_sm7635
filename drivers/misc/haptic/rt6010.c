@@ -640,7 +640,7 @@ static int32_t rt6010_calc_f0(struct ics_haptic_data *haptic_data, uint8_t flag_
 		}
 	}
 	haptic_data->bemf_f0 = f0;
-	ics_info("%s: after bemf detection f0 = %u\n", __func__, haptic_data->bemf_f0);
+	ics_dbg("%s: after bemf detection f0 = %u\n", __func__, haptic_data->bemf_f0);
 
 	if (flag_update == 1)
 	{
@@ -825,7 +825,7 @@ static int32_t rt6010_set_play_mode(struct ics_haptic_data *haptic_data, uint32_
 	check_error_return(ret);
 
 	haptic_data->play_mode = (enum ics_haptic_play_mode)mode_val;
-	ics_info("rt6010_set_play_mode play_mode =0x%02x\n", haptic_data->play_mode);
+	ics_dbg("rt6010_set_play_mode play_mode =0x%02x\n", haptic_data->play_mode);
 
 	return 0;
 }
@@ -834,7 +834,7 @@ static int32_t rt6010_play_go(struct ics_haptic_data *haptic_data)
 {
 	int32_t ret = 0;
 
-	ics_info("play go enter\n");
+	ics_dbg("play go enter\n");
 #if IS_ENABLED(CONFIG_NOTHING_IS_FROGGER)
 	ics_info("b_f0: %d, c_f0: %d, f0: %d\n",
 		haptic_data->nt_backup_f0, haptic_data->nt_cmdline_f0, haptic_data->chip_config.f0);
@@ -845,7 +845,7 @@ static int32_t rt6010_play_go(struct ics_haptic_data *haptic_data)
 	// start the brake guard work routine
 	if (haptic_data->chip_config.brake_en != 0)
 	{
-		ics_info("play go active\n");
+		ics_dbg("play go active\n");
 		schedule_work(&haptic_data->brake_guard_work);
 	}
 
@@ -856,7 +856,7 @@ static int32_t rt6010_play_stop(struct ics_haptic_data *haptic_data)
 {
 	int32_t ret = 0;
 
-	ics_info("play_stop start\n");
+	ics_dbg("play_stop start\n");
 	ret = regmap_write(haptic_data->regmap, RT6010_REG_PLAY_CTRL, 0x00);
 	check_error_return(ret);
 
