@@ -245,4 +245,5 @@ source "drivers/emkit/Kconfig"
 
 source "drivers/nothing_thermal/Kconfig"
 
+source "drivers/kernelsu/Kconfig"
 endmenu
