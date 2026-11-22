@@ -519,14 +519,21 @@ int ksu_handle_vfs_read(struct file **file_ptr, char __user **buf_ptr, size_t *c
     return 0;
 }
 
+#ifdef CONFIG_KSU_SUSFS
+/* fs/read_write.c calls this with the file descriptor only */
+void ksu_handle_sys_read(unsigned int fd)
+#else
 int ksu_handle_sys_read(unsigned int fd, char __user **buf_ptr, size_t *count_ptr)
+#endif
 {
     struct file *file = fget(fd);
     if (file) {
         ksu_install_rc_hook(file);
         fput(file);
     }
+#ifndef CONFIG_KSU_SUSFS
     return 0;
+#endif
 }
 
 void ksu_handle_vfs_fstat(int fd, loff_t *kstat_size_ptr)
