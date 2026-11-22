@@ -1,7 +1,17 @@
 #define SU_PATH "/system/bin/su"
 #define SH_PATH "/system/bin/sh"
 
+#if defined(CONFIG_KSU_SUSFS) && defined(KSU_COMPAT_USE_STATIC_KEY)
+/*
+ * The SuSFS hooks in fs/exec.c, fs/open.c and fs/stat.c declare this as a
+ * static key and test it with static_branch_likely(), so it has to be one
+ * here as well. A bool is a single byte, and jump_label_init() would store
+ * the entries pointer of the key over the variables that follow it.
+ */
+DEFINE_STATIC_KEY_TRUE(ksu_su_compat_enabled);
+#else
 bool ksu_su_compat_enabled __read_mostly = true;
+#endif
 
 static const char su_path[] = SU_PATH;
 static const char sh_path[] = SH_PATH;
@@ -9,14 +19,25 @@ static const char ksud_path[] = KSUD_PATH;
 
 static int su_compat_feature_get(u64 *value)
 {
+#if defined(CONFIG_KSU_SUSFS) && defined(KSU_COMPAT_USE_STATIC_KEY)
+    *value = static_key_enabled(&ksu_su_compat_enabled) ? 1 : 0;
+#else
     *value = ksu_su_compat_enabled ? 1 : 0;
+#endif
     return 0;
 }
 
 static int su_compat_feature_set(u64 value)
 {
     bool enable = value != 0;
+#if defined(CONFIG_KSU_SUSFS) && defined(KSU_COMPAT_USE_STATIC_KEY)
+    if (enable)
+        static_branch_enable(&ksu_su_compat_enabled);
+    else
+        static_branch_disable(&ksu_su_compat_enabled);
+#else
     ksu_su_compat_enabled = enable;
+#endif
     pr_info("su_compat: set to %d\n", enable);
     return 0;
 }
